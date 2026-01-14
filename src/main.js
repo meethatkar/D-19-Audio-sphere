@@ -23,12 +23,14 @@ camera.position.z = 7
 const canvas = document.querySelector("#canvas");
 const renderer = new THREE.WebGLRenderer({ antialias: true, canvas })
 renderer.setSize(window.innerWidth, window.innerHeight)
-renderer.setPixelRatio(window.devicePixelRatio)
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ReinhardToneMapping;     //bloom ofen makes colors weird, so tonemapping helps
 
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.enableDamping = true // Smooth camera movement
 controls.dampingFactor = 0.05
+controls.minDistance = 5;
+controls.maxDistance = 15;
 
 // Create a cube
 const geometry = new THREE.IcosahedronGeometry(2, 1);
@@ -205,11 +207,20 @@ function animate() {
 }
 
 // Handle window resize
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight
-  camera.updateProjectionMatrix()
-  renderer.setSize(window.innerWidth, window.innerHeight)
-})
+function isMobileView(){
+  if(window.innerWidth < 768) {
+    camera.position.z = 10;
+    camera.fov = 120;
+    camera.updateProjectionMatrix();
+  }
+}
+isMobileView();
 
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  isMobileView();
+});
 // Start animation
 animate()
